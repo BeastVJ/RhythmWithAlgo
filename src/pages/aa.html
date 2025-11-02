@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BFS Graph Visualizer</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f9fafb;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+      color: #1f2937;
+    }
+    p {
+      color: #4b5563;
+      margin-bottom: 1rem;
+    }
+    #graph-container {
+      position: relative;
+      width: 800px;
+      height: 500px;
+      margin: 30px auto;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: white;
+    }
+    .node {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      transition: background-color 0.5s, transform 0.3s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .node.visited {
+      background: #22c55e;
+      transform: scale(1.1);
+    }
+    line {
+      stroke: #9ca3af;
+      stroke-width: 3px;
+      transition: stroke 0.3s;
+    }
+    line.active {
+      stroke: #22c55e;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 20px;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+    button.start { background-color: #3b82f6; color: white; }
+    button.start:hover { background-color: #2563eb; }
+    button.stop { background-color: #ef4444; color: white; }
+    button.stop:hover { background-color: #dc2626; }
+    button.reset { background-color: white; border: 1px solid #9ca3af; color: #374151; }
+    button.reset:hover { background-color: #f3f4f6; }
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #374151;
+    }
+    input[type="range"] {
+      accent-color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <h1>Breadth-First Search (BFS) Visualizer</h1>
+  <p>Visualize BFS traversal through a connected graph.</p>
+
+  <div id="graph-container">
+    <svg id="edges" width="800" height="500" style="position:absolute; top:0; left:0;"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" class="start">▶ Start</button>
+    <button id="stopBtn" class="stop" disabled>⏹ Stop</button>
+    <button id="resetBtn" class="reset">🔄 Reset</button>
+
+    <div class="speed-control">
+      <label for="speedRange">Speed:</label>
+      <input type="range" id="speedRange" min="200" max="1500" step="100" value="700">
+      <span id="speedLabel">700ms</span>
+    </div>
+  </div>
+
+  <script>
+    const graphContainer = document.getElementById("graph-container");
+    const svg = document.getElementById("edges");
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const speedRange = document.getElementById("speedRange");
+    const speedLabel = document.getElementById("speedLabel");
+
+    let running = false;
+    let stopRequested = false;
+    let speed = parseInt(speedRange.value);
+
+    // Graph nodes with coordinates
+    const nodes = [
+      { id: 0, x: 400, y: 100, visited: false },
+      { id: 1, x: 250, y: 200, visited: false },
+      { id: 2, x: 550, y: 200, visited: false },
+      { id: 3, x: 200, y: 350, visited: false },
+      { id: 4, x: 600, y: 350, visited: false },
+    ];
+
+    const edges = [
+      { from: 0, to: 1 },
+      { from: 0, to: 2 },
+      { from: 1, to: 3 },
+      { from: 2, to: 4 },
+      { from: 3, to: 4 },
+    ];
+
+    const adj = {};
+    edges.forEach(e => {
+      if (!adj[e.from]) adj[e.from] = [];
+      if (!adj[e.to]) adj[e.to] = [];
+      adj[e.from].push(e.to);
+      adj[e.to].push(e.from);
+    });
+
+    const nodeElements = {};
+    const edgeElements = [];
+
+    // Draw nodes and edges
+    function drawGraph() {
+      svg.innerHTML = "";
+      edges.forEach((e) => {
+        const n1 = nodes[e.from];
+        const n2 = nodes[e.to];
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", n1.x);
+        line.setAttribute("y1", n1.y);
+        line.setAttribute("x2", n2.x);
+        line.setAttribute("y2", n2.y);
+        svg.appendChild(line);
+        edgeElements.push({ line, from: e.from, to: e.to });
+      });
+
+      graphContainer.querySelectorAll(".node").forEach(n => n.remove());
+      nodes.forEach(n => {
+        const div = document.createElement("div");
+        div.className = "node";
+        div.style.left = n.x - 30 + "px";
+        div.style.top = n.y - 30 + "px";
+        div.textContent = n.id;
+        graphContainer.appendChild(div);
+        nodeElements[n.id] = div;
+      });
+    }
+
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    async function runBFS() {
+      running = true;
+      stopRequested = false;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+
+      const visited = new Set();
+      const queue = [0];
+
+      while (queue.length > 0) {
+        if (stopRequested) break;
+        const u = queue.shift();
+
+        visited.add(u);
+        nodes[u].visited = true;
+        nodeElements[u].classList.add("visited");
+
+        await sleep(speed);
+
+        for (const v of adj[u]) {
+          if (!visited.has(v)) {
+            const edge = edgeElements.find(e =>
+              (e.from === u && e.to === v) || (e.from === v && e.to === u)
+            );
+            if (edge) {
+              edge.line.classList.add("active");
+              await sleep(speed / 2);
+            }
+            queue.push(v);
+            visited.add(v);
+          }
+        }
+      }
+
+      running = false;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    function resetGraph() {
+      nodes.forEach(n => (n.visited = false));
+      edgeElements.forEach(e => e.line.classList.remove("active"));
+      Object.values(nodeElements).forEach(el => el.classList.remove("visited"));
+      running = false;
+      stopRequested = false;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    startBtn.addEventListener("click", runBFS);
+    stopBtn.addEventListener("click", () => { stopRequested = true; });
+    resetBtn.addEventListener("click", resetGraph);
+    speedRange.addEventListener("input", (e) => {
+      speed = parseInt(e.target.value);
+      speedLabel.textContent = `${speed}ms`;
+    });
+
+    drawGraph();
+  </script>
+</body>
+</html>

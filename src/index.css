@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Global base colors */
+    --background: 250 100% 98%;
+    --foreground: 230 20% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 230 20% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 20% 15%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 230 20% 15%;
+
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 262 83% 58%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.75rem;
+
+    /* Beginner theme - playful pastels */
+    --beginner-bg: 210 100% 97%;
+    --beginner-primary: 200 100% 70%;
+    --beginner-secondary: 330 100% 85%;
+    --beginner-accent: 50 100% 75%;
+    --beginner-success: 140 60% 70%;
+    --beginner-card: 0 0% 100%;
+    --beginner-text: 230 20% 20%;
+    --beginner-gradient: linear-gradient(135deg, hsl(200 100% 70%), hsl(330 100% 85%));
+
+    /* Intermediate theme - professional clean */
+    --intermediate-bg: 220 30% 96%;
+    --intermediate-primary: 217 91% 60%;
+    --intermediate-secondary: 262 83% 58%;
+    --intermediate-accent: 174 72% 56%;
+    --intermediate-card: 0 0% 100%;
+    --intermediate-text: 230 20% 15%;
+    --intermediate-gradient: linear-gradient(135deg, hsl(217 91% 60%), hsl(262 83% 58%));
+
+    /* Advanced theme - dark neon */
+    --advanced-bg: 222 47% 11%;
+    --advanced-surface: 217 33% 17%;
+    --advanced-primary: 189 97% 43%;
+    --advanced-secondary: 280 100% 70%;
+    --advanced-accent: 330 81% 60%;
+    --advanced-card: 217 33% 17%;
+    --advanced-text: 210 40% 98%;
+    --advanced-neon-cyan: 189 97% 43%;
+    --advanced-neon-purple: 280 100% 70%;
+    --advanced-neon-pink: 330 81% 60%;
+    --advanced-gradient: linear-gradient(135deg, hsl(189 97% 43%), hsl(280 100% 70%));
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-muted;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/50 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
